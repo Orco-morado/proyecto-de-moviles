@@ -66,25 +66,45 @@ class SeedDataCoberturaTest {
     @Test
     fun cargarSiEstaVacio_insertaLaSemillaCompletaConClavesValidas() = runTest {
         coEvery { usuarioDao.contar() } returns 0
-        coEvery { usuarioDao.insertar(any()) } returnsMany listOf(1L, 2L, 3L, 4L)
+        coEvery { usuarioDao.insertar(any()) } returnsMany listOf(1L, 2L, 3L, 4L, 5L)
         coEvery { organizacionDao.insertar(any()) } returnsMany listOf(10L, 11L, 12L)
         coEvery { eventoDao.insertar(any()) } returnsMany listOf(100L, 101L, 102L, 103L)
         coEvery { oportunidadDao.insertar(any()) } returnsMany listOf(200L, 201L, 202L, 203L)
 
         SeedData.cargarSiEstaVacio(baseDeDatos)
 
-        coVerify(exactly = 4) {
+        coVerify(exactly = 5) {
             usuarioDao.insertar(match { it.passwordHash.isNotBlank() && it.salt.isNotBlank() })
         }
-        coVerify(exactly = 4) {
-            usuarioDao.insertar(match { it.username in listOf("cristopher", "vicente", "lucas", "batistoni") })
+        coVerify(exactly = 5) {
+            usuarioDao.insertar(match { it.username in listOf("admin", "cristopher", "vicente", "lucas", "batistoni") })
         }
+        coVerify(exactly = 1) { usuarioDao.insertar(match { it.username == "cristopher" && it.perfil.name == "ADMINISTRADOR" }) }
+        coVerify(exactly = 1) { usuarioDao.insertar(match { it.username == "vicente" && it.perfil.name == "SUPERVISOR" }) }
         coVerify(exactly = 3) { organizacionDao.insertar(any()) }
         coVerify(exactly = 4) { eventoDao.insertar(any()) }
         coVerify(exactly = 3) { contactoDao.insertar(any()) }
         coVerify(exactly = 4) { oportunidadDao.insertar(any()) }
         coVerify(exactly = 4) { seguimientoDao.insertar(any()) }
         coVerify(exactly = 1) { resultadoActivacionDao.guardar(any()) }
-        coVerify { oportunidadDao.insertar(match { it.responsableId == 1L || it.responsableId == 2L }) }
+        coVerify { oportunidadDao.insertar(match { it.responsableId == 2L || it.responsableId == 3L }) }
+    }
+
+    @Test
+    fun asegurarAdmin_insertaCuandoNoExiste() = runTest {
+        coEvery { usuarioDao.obtenerPorUsername("admin") } returns null
+
+        SeedData.asegurarAdmin(baseDeDatos)
+
+        coVerify(exactly = 1) { usuarioDao.insertar(match { it.username == "admin" && it.perfil.name == "ADMINISTRADOR" }) }
+    }
+
+    @Test
+    fun asegurarAdmin_noDuplicaCuandoExiste() = runTest {
+        coEvery { usuarioDao.obtenerPorUsername("admin") } returns mockk(relaxed = true)
+
+        SeedData.asegurarAdmin(baseDeDatos)
+
+        coVerify(exactly = 0) { usuarioDao.insertar(any()) }
     }
 }

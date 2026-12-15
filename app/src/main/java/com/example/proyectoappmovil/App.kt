@@ -28,6 +28,8 @@ class App : Application() {
         container = AppContainer(baseDeDatos, this)
         alcance.launch {
             SeedData.cargarSiEstaVacio(baseDeDatos)
+            SeedData.asegurarAdmin(baseDeDatos)
+            SeedData.asegurarRolesBase(baseDeDatos)
         }
     }
 }

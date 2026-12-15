@@ -50,16 +50,27 @@ class PermissionManagerCoberturaTest {
     }
 
     @Test
-    fun conSupervisor_reflejaLaSesionYTodosLosPermisos() = runBlocking {
-        val usuario = crearUsuario(PerfilUsuario.SUPERVISOR)
+    fun conAdministrador_reflejaLaSesionYTodosLosPermisos() = runBlocking {
+        val usuario = crearUsuario(PerfilUsuario.ADMINISTRADOR)
         val manager = crearManager(usuario)
         withTimeout(2000) { manager.currentUser.first { it != null } }
 
         assertEquals(usuario, manager.getCurrentUser())
-        assertEquals(PerfilUsuario.SUPERVISOR, manager.getUserPerfil())
+        assertEquals(PerfilUsuario.ADMINISTRADOR, manager.getUserPerfil())
         assertTrue(manager.isLoggedIn())
         assertTrue(manager.hasPermission(Permission.GESTIONAR_USUARIOS))
         assertTrue(manager.hasAnyPermission(setOf(Permission.VER_SEGUIMIENTOS, Permission.GESTIONAR_USUARIOS)))
+    }
+
+    @Test
+    fun conSupervisor_tieneGestionComercialPeroNoUsuarios() = runBlocking {
+        val usuario = crearUsuario(PerfilUsuario.SUPERVISOR)
+        val manager = crearManager(usuario)
+        withTimeout(2000) { manager.currentUser.first { it != null } }
+
+        assertTrue(manager.hasPermission(Permission.VER_TODAS_OPORTUNIDADES))
+        assertTrue(manager.hasPermission(Permission.EDITAR_OPORTUNIDAD_AJENA))
+        assertFalse(manager.hasPermission(Permission.GESTIONAR_USUARIOS))
     }
 
     @Test

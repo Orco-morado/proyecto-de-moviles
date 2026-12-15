@@ -29,17 +29,68 @@ object SeedData {
         return hash to salt
     }
 
+    suspend fun asegurarAdmin(baseDeDatos: AppDatabase) {
+        if (baseDeDatos.usuarioDao().obtenerPorUsername("admin") != null) return
+        val ahora = System.currentTimeMillis()
+        val (adminHash, adminSalt) = hashPassword("admin123")
+        baseDeDatos.usuarioDao().insertar(
+            Usuario(
+                username = "admin",
+                nombre = "Administrador",
+                perfil = PerfilUsuario.ADMINISTRADOR,
+                area = "Administración",
+                zona = "Región Metropolitana",
+                estadoCuenta = EstadoUsuario.ACTIVO,
+                passwordHash = adminHash,
+                salt = adminSalt,
+                fechaCreacion = ahora,
+                fechaActualizacion = ahora
+            )
+        )
+    }
+
+    suspend fun asegurarRolesBase(baseDeDatos: AppDatabase) {
+        val ahora = System.currentTimeMillis()
+        val cristopher = baseDeDatos.usuarioDao().obtenerPorUsername("cristopher")
+        if (cristopher != null && cristopher.perfil != PerfilUsuario.ADMINISTRADOR) {
+            baseDeDatos.usuarioDao().actualizar(
+                cristopher.copy(perfil = PerfilUsuario.ADMINISTRADOR, fechaActualizacion = ahora)
+            )
+        }
+        val vicente = baseDeDatos.usuarioDao().obtenerPorUsername("vicente")
+        if (vicente != null && vicente.perfil != PerfilUsuario.SUPERVISOR) {
+            baseDeDatos.usuarioDao().actualizar(
+                vicente.copy(perfil = PerfilUsuario.SUPERVISOR, fechaActualizacion = ahora)
+            )
+        }
+    }
+
     suspend fun cargarSiEstaVacio(baseDeDatos: AppDatabase) {
         if (baseDeDatos.usuarioDao().contar() > 0) return
 
         val ahora = System.currentTimeMillis()
 
+        val (adminHash, adminSalt) = hashPassword("admin123")
+        baseDeDatos.usuarioDao().insertar(
+            Usuario(
+                username = "admin",
+                nombre = "Administrador",
+                perfil = PerfilUsuario.ADMINISTRADOR,
+                area = "Administración",
+                zona = "Región Metropolitana",
+                estadoCuenta = EstadoUsuario.ACTIVO,
+                passwordHash = adminHash,
+                salt = adminSalt,
+                fechaCreacion = ahora,
+                fechaActualizacion = ahora
+            )
+        )
         val (crisHash, crisSalt) = hashPassword("cris123")
         val idCris = baseDeDatos.usuarioDao().insertar(
             Usuario(
                 username = "cristopher",
                 nombre = "Cristopher",
-                perfil = PerfilUsuario.SUPERVISOR,
+                perfil = PerfilUsuario.ADMINISTRADOR,
                 area = "Comercial",
                 zona = "Región Metropolitana",
                 estadoCuenta = EstadoUsuario.ACTIVO,
@@ -54,7 +105,7 @@ object SeedData {
             Usuario(
                 username = "vicente",
                 nombre = "Vicente",
-                perfil = PerfilUsuario.EJECUTIVO,
+                perfil = PerfilUsuario.SUPERVISOR,
                 area = "Comercial",
                 zona = "Región Metropolitana",
                 estadoCuenta = EstadoUsuario.ACTIVO,

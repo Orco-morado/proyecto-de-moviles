@@ -12,6 +12,7 @@ import com.example.proyectoappmovil.data.repository.OportunidadRepository
 import com.example.proyectoappmovil.data.repository.OportunidadRepositoryImpl
 import com.example.proyectoappmovil.data.repository.OrganizacionRepository
 import com.example.proyectoappmovil.data.repository.OrganizacionRepositoryImpl
+import com.example.proyectoappmovil.data.repository.PermissionManager
 import com.example.proyectoappmovil.data.repository.ResultadoActivacionRepository
 import com.example.proyectoappmovil.data.repository.ResultadoActivacionRepositoryImpl
 import com.example.proyectoappmovil.data.repository.SeguimientoRepository
@@ -58,4 +59,7 @@ class AppContainer(baseDeDatos: AppDatabase, context: Context) {
 
     val sessionManager: SessionManager =
         SessionManager.create(context)
+
+    val permissionManager: PermissionManager =
+        PermissionManager(sessionManager)
 }

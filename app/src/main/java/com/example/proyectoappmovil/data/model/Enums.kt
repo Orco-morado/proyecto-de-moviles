@@ -6,7 +6,8 @@ import kotlinx.serialization.Serializable
 enum class PerfilUsuario(val etiqueta: String) {
     EJECUTIVO("Ejecutivo comercial"),
     SUPERVISOR("Supervisor comercial"),
-    MARKETING("Marketing y comunicaciones")
+    MARKETING("Marketing y comunicaciones"),
+    ADMINISTRADOR("Administrador")
 }
 
 @Serializable

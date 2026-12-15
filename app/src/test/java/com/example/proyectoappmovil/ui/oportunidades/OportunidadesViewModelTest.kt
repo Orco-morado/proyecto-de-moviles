@@ -171,8 +171,8 @@ class OportunidadesViewModelTest {
     }
 
     @Test
-    fun puedeEliminar_permiteAdminPorUsername() {
-        val admin = crearUsuario(30L, PerfilUsuario.EJECUTIVO).copy(username = "admin")
+    fun puedeEliminar_permiteAdministradorPorRol() {
+        val admin = crearUsuario(30L, PerfilUsuario.ADMINISTRADOR).copy(username = "admin")
         val op = crearOportunidad(id = 1L, responsableId = 10L)
 
         assertTrue(viewModel.puedeEliminar(op, admin))

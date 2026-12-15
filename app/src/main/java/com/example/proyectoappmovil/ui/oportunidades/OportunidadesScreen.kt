@@ -141,8 +141,9 @@ fun OportunidadesScreen(
                     }
                     IconButton(
                         onClick = {
+                            vm.cerrarSesion()
                             navController.navigate("login") {
-                                popUpTo("login") { inclusive = true }
+                                popUpTo(0) { inclusive = true }
                                 launchSingleTop = true
                             }
                         }
@@ -156,11 +157,13 @@ fun OportunidadesScreen(
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { navController.navigate("oportunidad/form") },
-                icon = { Icon(Icons.Filled.Add, contentDescription = "Nueva") },
-                text = { Text("Nueva oportunidad") }
-            )
+            if (vm.puedeCrear()) {
+                ExtendedFloatingActionButton(
+                    onClick = { navController.navigate("oportunidad/form") },
+                    icon = { Icon(Icons.Filled.Add, contentDescription = "Nueva") },
+                    text = { Text("Nueva oportunidad") }
+                )
+            }
         }
     ) { innerPadding ->
         Column(

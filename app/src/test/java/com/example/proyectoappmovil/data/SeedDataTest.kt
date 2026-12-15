@@ -55,7 +55,7 @@ class SeedDataTest {
         val seguimientosCount = db.seguimientoDao().contar()
         val resultadosCount = db.resultadoActivacionDao().observarTodos().first().size
 
-        assertEquals(4, usuariosCount)
+        assertEquals(5, usuariosCount)
         assertEquals(3, orgsCount)
         assertEquals(3, contactosCount)
         assertEquals(4, eventosCount)
@@ -96,7 +96,7 @@ class SeedDataTest {
             assertNotNull(db.oportunidadDao().obtenerPorId(resultado.oportunidadId))
         }
 
-        // Verificar total de filas insertadas = 23
+        // Verificar total de filas insertadas = 24
         val totalFilas = db.usuarioDao().contar() +
             db.organizacionDao().observarTodas().first().size +
             db.contactoDao().observarTodos().first().size +
@@ -104,6 +104,6 @@ class SeedDataTest {
             db.oportunidadDao().observarTodas().first().size +
             db.seguimientoDao().contar() +
             db.resultadoActivacionDao().observarTodos().first().size
-        assertEquals(23, totalFilas)
+        assertEquals(24, totalFilas)
     }
 }

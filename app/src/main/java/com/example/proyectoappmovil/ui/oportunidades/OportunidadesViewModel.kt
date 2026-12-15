@@ -9,23 +9,27 @@ import com.example.proyectoappmovil.App
 import com.example.proyectoappmovil.data.local.entity.Oportunidad
 import com.example.proyectoappmovil.data.local.entity.Usuario
 import com.example.proyectoappmovil.data.model.EstadoOportunidad
-import com.example.proyectoappmovil.data.model.PerfilUsuario
+import com.example.proyectoappmovil.data.model.Permission
 import com.example.proyectoappmovil.data.model.Prioridad
+import com.example.proyectoappmovil.data.model.RolePermissions
 import com.example.proyectoappmovil.data.model.TipoEvento
 import com.example.proyectoappmovil.data.repository.OportunidadRepository
+import com.example.proyectoappmovil.data.repository.PermissionManager
 import com.example.proyectoappmovil.data.repository.SessionManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 
 class OportunidadesViewModel(
     private val repositorio: OportunidadRepository,
-    private val sessionManager: SessionManager = SessionManager()
+    private val sessionManager: SessionManager = SessionManager(),
+    private val permissionManager: PermissionManager = PermissionManager(sessionManager)
 ) : ViewModel() {
 
     val oportunidades: StateFlow<List<Oportunidad>> = repositorio.observarTodas()
@@ -40,12 +44,15 @@ class OportunidadesViewModel(
     val error: StateFlow<String?> = _error.asStateFlow()
 
     fun puedeEliminar(oportunidad: Oportunidad, usuario: Usuario?): Boolean {
-        if (usuario == null) return false
-        val esAdmin = usuario.perfil == PerfilUsuario.SUPERVISOR ||
-                usuario.username.equals("admin", ignoreCase = true)
-        val esCreador = oportunidad.responsableId == usuario.id
-        return esAdmin || esCreador
+        val actual = usuario ?: sessionManager.currentUser.value
+        if (actual == null) return false
+        if (RolePermissions.hasPermission(actual.perfil, Permission.EDITAR_OPORTUNIDAD_AJENA)) return true
+        return oportunidad.responsableId == actual.id
     }
+
+    fun puedeCrear(): Boolean = permissionManager.hasPermission(Permission.CREAR_OPORTUNIDAD)
+
+    fun puedeVerTodas(): Boolean = permissionManager.hasPermission(Permission.VER_TODAS_OPORTUNIDADES)
 
     fun refrescar() {
         viewModelScope.launch {
@@ -84,13 +91,25 @@ class OportunidadesViewModel(
         _error.value = null
     }
 
+    fun cerrarSesion() {
+        viewModelScope.launch {
+            sessionManager.clearUser()
+        }
+    }
+
     fun observarFiltradas(
         estado: EstadoOportunidad?,
         prioridad: Prioridad?,
         tipo: TipoEvento?,
         texto: String
-    ): Flow<List<Oportunidad>> =
-        repositorio.observarFiltradas(estado, prioridad, tipo, texto)
+    ): Flow<List<Oportunidad>> {
+        val base = repositorio.observarFiltradas(estado, prioridad, tipo, texto)
+        return combine(base, sessionManager.currentUser) { lista, usuario ->
+            if (usuario == null) return@combine lista
+            if (permissionManager.hasPermission(Permission.VER_TODAS_OPORTUNIDADES)) lista
+            else lista.filter { it.responsableId == usuario.id }
+        }
+    }
 
     suspend fun guardar(oportunidad: Oportunidad): Long = repositorio.insertar(oportunidad)
 
@@ -104,7 +123,8 @@ class OportunidadesViewModel(
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as App
                 OportunidadesViewModel(
                     repositorio = app.container.oportunidadRepository,
-                    sessionManager = app.container.sessionManager
+                    sessionManager = app.container.sessionManager,
+                    permissionManager = app.container.permissionManager
                 )
             }
         }
