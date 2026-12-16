@@ -19,8 +19,8 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        //cambio la url a localhost para conectar el celular fisico con adb reverse
-        buildConfigField("String", "API_BASE_URL", "\"http://127.0.0.1:8080/\"")
+        //Conexión con la base de datos en la nube
+        buildConfigField("String", "API_BASE_URL", "\"https://proyecto-de-moviles.onrender.com/\"")
     }
 
     // Firma de aplicación (keystore de práctica)
@@ -36,8 +36,8 @@ android {
     buildTypes {
         debug {
             enableUnitTestCoverage = true
-            //cambio la url a localhost para conectar el celular fisico con adb reverse
-            buildConfigField("String", "API_BASE_URL", "\"http://127.0.0.1:8080/\"")
+            //Conexión con la base de datos en la nube
+            buildConfigField("String", "API_BASE_URL", "\"https://proyecto-de-moviles.onrender.com/\"")
         }
         release {
             isMinifyEnabled = false
@@ -46,8 +46,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            //cambio la url a localhost para conectar el celular fisico con adb reverse
-            buildConfigField("String", "API_BASE_URL", "\"http://127.0.0.1:8080/\"")
+            //Conexión con la base de datos en la nube
+            buildConfigField("String", "API_BASE_URL", "\"https://proyecto-de-moviles.onrender.com/\"")
         }
     }
     compileOptions {

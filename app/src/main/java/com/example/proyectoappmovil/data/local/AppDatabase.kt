@@ -32,7 +32,7 @@ import com.example.proyectoappmovil.data.local.entity.Usuario
         Seguimiento::class,
         ResultadoActivacion::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -52,7 +52,7 @@ abstract class AppDatabase : RoomDatabase() {
 
         val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(database: SupportSQLiteDatabase) {
-                // Solo se agregaron índices; no requiere migración de datos
+                //solo se agregaron indices; no requiere migracion de datos
             }
         }
 

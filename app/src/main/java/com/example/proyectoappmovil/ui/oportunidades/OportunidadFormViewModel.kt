@@ -10,8 +10,9 @@ import com.example.proyectoappmovil.data.local.entity.Oportunidad
 import com.example.proyectoappmovil.data.model.EstadoOportunidad
 import com.example.proyectoappmovil.data.model.Prioridad
 import com.example.proyectoappmovil.data.model.TipoEvento
-import com.example.proyectoappmovil.data.validation.OportunidadValidaciones
 import com.example.proyectoappmovil.data.repository.OportunidadRepository
+import com.example.proyectoappmovil.data.repository.SessionManager
+import com.example.proyectoappmovil.data.validation.OportunidadValidaciones
 import com.example.proyectoappmovil.utils.FechaUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,16 +36,19 @@ data class OportunidadFormUiState(
 
 class OportunidadFormViewModel(
     private val repositorio: OportunidadRepository,
-    private val idOportunidad: Long?
+    private val idOportunidad: Long?,
+    private val sessionManager: SessionManager? = null
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(OportunidadFormUiState())
     val uiState: StateFlow<OportunidadFormUiState> = _uiState.asStateFlow()
+    private var creadorOriginal: String? = null
 
     init {
         viewModelScope.launch {
             if (idOportunidad != null && idOportunidad > 0L) {
                 repositorio.obtenerPorId(idOportunidad)?.let { oportunidad ->
+                    creadorOriginal = oportunidad.creadoPor
                     _uiState.update {
                         it.copy(
                             nombre = oportunidad.nombre,
@@ -116,6 +120,8 @@ class OportunidadFormViewModel(
         viewModelScope.launch {
             val fechaMillis = FechaUtils.parsearFecha(estado.fechaDeteccion)
                 ?: System.currentTimeMillis()
+            val usuarioLogueado = sessionManager?.currentUser?.value?.username
+            val esNueva = idOportunidad == null || idOportunidad == 0L
 
             val oportunidad = Oportunidad(
                 id = idOportunidad ?: 0L,
@@ -130,11 +136,13 @@ class OportunidadFormViewModel(
                 estado = EstadoOportunidad.EVENTO_IDENTIFICADO,
                 eventoId = null,
                 fechaActualizacion = System.currentTimeMillis(),
-                observaciones = estado.observaciones
+                observaciones = estado.observaciones,
+                creadoPor = if (esNueva) usuarioLogueado else creadorOriginal,
+                editadoPor = if (esNueva) null else usuarioLogueado
             )
 
             try {
-                if (idOportunidad == null || idOportunidad == 0L) {
+                if (esNueva) {
                     val idGenerado = repositorio.insertar(oportunidad)
                     _uiState.update {
                         it.copy(mensaje = if (idGenerado > 0) "Oportunidad registrada" else "No se pudo registrar")
@@ -155,7 +163,11 @@ class OportunidadFormViewModel(
         fun Factory(idOportunidad: Long?) = viewModelFactory {
             initializer {
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as App
-                OportunidadFormViewModel(app.container.oportunidadRepository, idOportunidad)
+                OportunidadFormViewModel(
+                    app.container.oportunidadRepository,
+                    idOportunidad,
+                    app.container.sessionManager
+                )
             }
         }
     }

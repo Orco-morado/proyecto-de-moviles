@@ -25,7 +25,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-
 class OportunidadesViewModel(
     private val repositorio: OportunidadRepository,
     private val sessionManager: SessionManager = SessionManager(),
@@ -43,14 +42,16 @@ class OportunidadesViewModel(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
-    fun puedeEliminar(oportunidad: Oportunidad, usuario: Usuario?): Boolean {
-        val actual = usuario ?: sessionManager.currentUser.value
-        if (actual == null) return false
+    fun puedeEliminar(oportunidad: Oportunidad, usuario: Usuario? = sessionManager.currentUser.value): Boolean {
+        val actual = usuario ?: sessionManager.currentUser.value ?: return false
         if (RolePermissions.hasPermission(actual.perfil, Permission.EDITAR_OPORTUNIDAD_AJENA)) return true
-        return oportunidad.responsableId == actual.id
+        return oportunidad.responsableId == actual.id || oportunidad.creadoPor == actual.username
     }
 
-    fun puedeCrear(): Boolean = permissionManager.hasPermission(Permission.CREAR_OPORTUNIDAD)
+    fun puedeCrear(usuario: Usuario? = sessionManager.currentUser.value): Boolean {
+        val actual = usuario ?: sessionManager.currentUser.value ?: return false
+        return RolePermissions.hasPermission(actual.perfil, Permission.CREAR_OPORTUNIDAD)
+    }
 
     fun puedeVerTodas(): Boolean = permissionManager.hasPermission(Permission.VER_TODAS_OPORTUNIDADES)
 
@@ -106,8 +107,11 @@ class OportunidadesViewModel(
         val base = repositorio.observarFiltradas(estado, prioridad, tipo, texto)
         return combine(base, sessionManager.currentUser) { lista, usuario ->
             if (usuario == null) return@combine lista
-            if (permissionManager.hasPermission(Permission.VER_TODAS_OPORTUNIDADES)) lista
-            else lista.filter { it.responsableId == usuario.id }
+            if (RolePermissions.hasPermission(usuario.perfil, Permission.VER_TODAS_OPORTUNIDADES)) {
+                lista
+            } else {
+                lista.filter { it.responsableId == usuario.id || it.creadoPor == usuario.username }
+            }
         }
     }
 

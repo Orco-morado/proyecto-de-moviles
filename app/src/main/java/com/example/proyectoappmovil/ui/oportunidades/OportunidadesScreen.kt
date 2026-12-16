@@ -52,8 +52,8 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.proyectoappmovil.data.local.entity.Oportunidad
 import com.example.proyectoappmovil.data.model.EstadoOportunidad
-import kotlinx.coroutines.launch
 import com.example.proyectoappmovil.utils.toFechaCorta
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -157,7 +157,7 @@ fun OportunidadesScreen(
             )
         },
         floatingActionButton = {
-            if (vm.puedeCrear()) {
+            if (vm.puedeCrear(usuarioActual)) {
                 ExtendedFloatingActionButton(
                     onClick = { navController.navigate("oportunidad/form") },
                     icon = { Icon(Icons.Filled.Add, contentDescription = "Nueva") },
@@ -212,7 +212,6 @@ fun OportunidadesScreen(
                 Text(if (mostrarBusqueda) "Ocultar búsqueda" else "Buscar")
             }
 
-            //Animación de la barra para no perderme
             AnimatedVisibility(visible = mostrarBusqueda) {
                 OutlinedTextField(
                     value = textoBusqueda,
@@ -286,6 +285,19 @@ fun OportunidadesScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
+                                    val autorCreacion = oportunidad.creadoPor?.takeIf { it.isNotBlank() } ?: "BDD"
+                                    Text(
+                                        text = "Creado por: $autorCreacion",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    oportunidad.editadoPor?.takeIf { it.isNotBlank() }?.let { editor ->
+                                        Text(
+                                            text = "Editado por: $editor",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.tertiary
+                                        )
+                                    }
                                 }
                                 Text(
                                     text = oportunidad.estado.etiqueta,

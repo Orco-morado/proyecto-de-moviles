@@ -39,5 +39,7 @@ data class Oportunidad(
     val estado: EstadoOportunidad,
     val eventoId: Long?,
     val fechaActualizacion: Long,
-    val observaciones: String
+    val observaciones: String,
+    val creadoPor: String? = null,
+    val editadoPor: String? = null
 )

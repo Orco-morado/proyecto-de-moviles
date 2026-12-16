@@ -6,6 +6,7 @@ import com.example.proyectoappmovil.data.model.EstadoOportunidad
 import com.example.proyectoappmovil.data.model.Prioridad
 import com.example.proyectoappmovil.data.model.TipoEvento
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.firstOrNull
 
 interface OportunidadRemoteDataSource {
     suspend fun obtenerTodas(): List<Oportunidad>
@@ -55,7 +56,10 @@ class OportunidadRepositoryImpl(
     override suspend fun insertar(oportunidad: Oportunidad): Long {
         val remote = remoteDataSource
         if (remote != null) {
-            val creada = remote.crear(oportunidad)
+            val creada = remote.crear(oportunidad).copy(
+                creadoPor = oportunidad.creadoPor,
+                editadoPor = oportunidad.editadoPor
+            )
             val idLocal = dao.insertar(creada)
             refrescar()
             return idLocal
@@ -87,6 +91,14 @@ class OportunidadRepositoryImpl(
 
     override suspend fun refrescar() {
         val remote = remoteDataSource ?: return
-        dao.sincronizar(remote.obtenerTodas())
+        val localesPorId = dao.observarTodas().firstOrNull().orEmpty().associateBy { it.id }
+        val remotosConAutor = remote.obtenerTodas().map { remota ->
+            val local = localesPorId[remota.id]
+            remota.copy(
+                creadoPor = remota.creadoPor ?: local?.creadoPor,
+                editadoPor = remota.editadoPor ?: local?.editadoPor
+            )
+        }
+        dao.sincronizar(remotosConAutor)
     }
 }
