@@ -12,11 +12,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.ExitToApp
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -132,6 +136,11 @@ fun OportunidadesScreen(
                             imageVector = Icons.Filled.Business,
                             contentDescription = "Organizaciones"
                         )
+                    }
+                    if (vm.puedeGestionarUsuarios()) {
+                        IconButton(onClick = { navController.navigate("usuarios") }) {
+                            Text("Usuarios", style = MaterialTheme.typography.labelSmall)
+                        }
                     }
                     IconButton(onClick = { navController.navigate("alertas/$username") }) {
                         Icon(

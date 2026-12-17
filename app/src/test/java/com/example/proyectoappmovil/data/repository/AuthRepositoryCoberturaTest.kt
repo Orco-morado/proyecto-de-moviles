@@ -84,4 +84,86 @@ class AuthRepositoryCoberturaTest {
         assertTrue(resultado is AuthResult.Success)
         assertEquals(usuario, (resultado as AuthResult.Success).usuario)
     }
+
+    @Test
+    fun registrar_exito_insertaUsuario() = runTest {
+        coEvery { usuarioRepository.obtenerPorUsername(any()) } returns null
+        coEvery { usuarioRepository.insertar(any()) } returns 10L
+
+        val resultado = repositorio.registrar("nuevo", "Nuevo Usuario", "clave123")
+
+        assertTrue(resultado is AuthResult.Success)
+        val u = (resultado as AuthResult.Success).usuario
+        assertEquals("nuevo", u.username)
+        assertEquals("Nuevo Usuario", u.nombre)
+        assertEquals(PerfilUsuario.EJECUTIVO, u.perfil)
+        assertEquals(EstadoUsuario.ACTIVO, u.estadoCuenta)
+        coVerify(exactly = 1) { usuarioRepository.insertar(any()) }
+    }
+
+    @Test
+    fun registrar_usuarioDuplicado_devuelveFailure() = runTest {
+        coEvery { usuarioRepository.obtenerPorUsername(any()) } returns crearUsuario()
+
+        val resultado = repositorio.registrar("usuario", "Otro", "clave123")
+
+        assertEquals("El usuario ya existe", (resultado as AuthResult.Failure).reason)
+        coVerify(exactly = 0) { usuarioRepository.insertar(any()) }
+    }
+
+    @Test
+    fun recuperar_conCodigoDemo_actualizaContrasena() = runTest {
+        val usuario = crearUsuario()
+        coEvery { usuarioRepository.obtenerPorUsername(any()) } returns usuario
+        coEvery { usuarioRepository.actualizar(any()) } returns Unit
+
+        val resultado = repositorio.recuperarContrasena("usuario", "123456", "nuevaClave")
+
+        assertTrue(resultado is AuthResult.Success)
+        coVerify(exactly = 1) { usuarioRepository.actualizar(any()) }
+    }
+
+    @Test
+    fun recuperar_codigoIncorrecto_devuelveFailure() = runTest {
+        coEvery { usuarioRepository.obtenerPorUsername(any()) } returns crearUsuario()
+
+        val resultado = repositorio.recuperarContrasena("usuario", "codigo-mal", "nuevaClave")
+
+        assertEquals("Código de recuperación incorrecto", (resultado as AuthResult.Failure).reason)
+        coVerify(exactly = 0) { usuarioRepository.actualizar(any()) }
+    }
+
+    @Test
+    fun recuperar_usuarioInexistente_devuelveFailure() = runTest {
+        coEvery { usuarioRepository.obtenerPorUsername(any()) } returns null
+
+        val resultado = repositorio.recuperarContrasena("noexiste", "123456", "nuevaClave")
+
+        assertEquals("Usuario no encontrado", (resultado as AuthResult.Failure).reason)
+    }
+
+    @Test
+    fun actualizarPerfil_exito_guardaCambios() = runTest {
+        val usuario = crearUsuario()
+        coEvery { usuarioRepository.obtenerPorId(1L) } returns usuario
+        coEvery { usuarioRepository.actualizar(any()) } returns Unit
+
+        val resultado = repositorio.actualizarPerfil(usuario.copy(nombre = "Nombre Editado"))
+
+        assertTrue(resultado is AuthResult.Success)
+        assertEquals("Nombre Editado", (resultado as AuthResult.Success).usuario.nombre)
+        coVerify(exactly = 1) { usuarioRepository.actualizar(any()) }
+    }
+
+    @Test
+    fun cambiarContrasena_exito_actualizaHash() = runTest {
+        val usuario = crearUsuario()
+        coEvery { usuarioRepository.obtenerPorId(1L) } returns usuario
+        coEvery { usuarioRepository.actualizar(any()) } returns Unit
+
+        val resultado = repositorio.cambiarContrasena(1L, "claveNueva123")
+
+        assertTrue(resultado is AuthResult.Success)
+        coVerify(exactly = 1) { usuarioRepository.actualizar(any()) }
+    }
 }

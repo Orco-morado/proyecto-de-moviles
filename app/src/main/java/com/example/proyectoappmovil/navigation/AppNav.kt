@@ -16,7 +16,11 @@ import com.example.proyectoappmovil.ui.oportunidades.OportunidadesScreen
 import com.example.proyectoappmovil.ui.oportunidades.OportunidadFormScreen
 import com.example.proyectoappmovil.ui.organizaciones.OrganizacionFormScreen
 import com.example.proyectoappmovil.ui.organizaciones.OrganizacionesScreen
+import com.example.proyectoappmovil.ui.perfil.PerfilScreen
+import com.example.proyectoappmovil.ui.recuperar.RecuperarPasswordScreen
+import com.example.proyectoappmovil.ui.registro.RegistroScreen
 import com.example.proyectoappmovil.ui.seguimiento.SeguimientoScreen
+import com.example.proyectoappmovil.ui.usuarios.UsuariosScreen
 
 @Composable
 fun AppNav() {
@@ -25,6 +29,22 @@ fun AppNav() {
     NavHost(navController = navController, startDestination = "login") {
         composable("login") {
             LoginScreen(navController = navController)
+        }
+
+        composable("registro") {
+            RegistroScreen(navController = navController)
+        }
+
+        composable("recuperar") {
+            RecuperarPasswordScreen(navController = navController)
+        }
+
+        composable("perfil") {
+            PerfilScreen(navController = navController)
+        }
+
+        composable("usuarios") {
+            UsuariosScreen(navController = navController)
         }
 
         composable(

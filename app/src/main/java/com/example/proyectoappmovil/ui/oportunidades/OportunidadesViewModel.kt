@@ -55,6 +55,8 @@ class OportunidadesViewModel(
 
     fun puedeVerTodas(): Boolean = permissionManager.hasPermission(Permission.VER_TODAS_OPORTUNIDADES)
 
+    fun puedeGestionarUsuarios(): Boolean = permissionManager.hasPermission(Permission.GESTIONAR_USUARIOS)
+
     fun refrescar() {
         viewModelScope.launch {
             _cargando.value = true

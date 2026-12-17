@@ -39,7 +39,7 @@ class LoginViewModel(
                 is AuthResult.Success -> {
                     sessionManager.saveUser(result.usuario)
                     _uiState.update { it.copy(isLoading = false) }
-                    onSuccess(result.usuario.nombre)
+                    onSuccess(result.usuario.username)
                 }
                 is AuthResult.Failure -> {
                     _uiState.update { it.copy(isLoading = false, error = result.reason) }

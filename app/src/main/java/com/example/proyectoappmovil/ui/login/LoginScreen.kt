@@ -154,6 +154,29 @@ fun LoginScreen(
                             enabled = !state.isLoading
                         )
                     }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        TextButton(
+                            onClick = { navController.navigate("registro") }
+                        ) {
+                            Text("¿No tienes cuenta? Regístrate")
+                        }
+                        Text(
+                            text = "  ·  ",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        TextButton(
+                            onClick = { navController.navigate("recuperar") }
+                        ) {
+                            Text("¿Olvidaste tu contraseña?")
+                        }
+                    }
                 }
             }
         }
