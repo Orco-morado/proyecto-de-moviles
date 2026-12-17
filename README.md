@@ -176,20 +176,3 @@ Detalle del proceso y verificación: [docs/APK_FIRMADO.md](docs/APK_FIRMADO.md)
 ![Llave .jks](docs/img/imagen%20practica-release.jks%20y%20mas.png)
 
 ---
-
-## Trello
-
-El tablero de Trello del proyecto se usa para gestionar el backlog y el seguimiento de tareas.
-
-> **Pendiente:** crear el tablero real en Trello y agregar el enlace y captura aquí. El archivo Excel provisional no cumple el requisito de la rúbrica.
-
----
-
-## Evidencia de Commits por Persona
-
-Commits realizados en `https://github.com/Orco-morado/proyecto-de-moviles` (repositorio público):
-
-- **orco-morado (Vicente Guajardo):** desarrollador principal de la app móvil.
-- **cristopherrojasv (Cristopher Rojas):** desarrollador del microservicio y colaboración en la app.
-
-El historial de commits está disponible en la pestaña "Commits" del repositorio en GitHub.
